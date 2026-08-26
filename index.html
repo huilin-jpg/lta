@@ -1,0 +1,754 @@
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<title>LTA Singapore Pulse</title>
+<style>
+/* ============================================================
+   Tokens — light (default) + dark
+   ============================================================ */
+:root{
+  --bg-page:#F2F7F7; --bg-surface:#FFFFFF; --bg-surface-2:#F7FBFB;
+  --ink:#16211F; --ink-muted:#516462; --ink-subtle:#82918F;
+  --border:#DCE7E6; --border-soft:#EAF1F0;
+  --teal:#28BBBB; --teal-dark:#1C7070; --teal-soft:#E1EFF0; --teal-tint:#C0EBEB;
+  --cat-social:#28BBBB; --cat-news:#FF6221; --cat-radio:#B627A1; --cat-forum:#CA8A04;
+  --cat-print:#3B82C4; --cat-tv:#D6336C; --cat-other:#95A3A1;
+  --good:#1A7A4A; --good-soft:#E4F3EA; --neutral-status:#B07A20; --neutral-status-soft:#FBF1DF;
+  --bad:#C0392B; --bad-soft:#FBEAE8;
+  --shadow-sm:0 1px 3px rgba(20,40,38,.06); --shadow-md:0 6px 20px rgba(20,40,38,.08);
+  --font-display:'Poppins','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --font-body:'Poppins','Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg-page:#101615; --bg-surface:#17201E; --bg-surface-2:#1D2725;
+    --ink:#EAF2F0; --ink-muted:#A8B8B5; --ink-subtle:#728482;
+    --border:#2B3735; --border-soft:#222E2C;
+    --teal:#3FCFCF; --teal-dark:#7EE0DD; --teal-soft:#1B3230; --teal-tint:#1F3D3B;
+    --cat-social:#2FA8A8; --cat-news:#D6602E; --cat-radio:#BE49AC; --cat-forum:#B07A20;
+    --cat-print:#5486C2; --cat-tv:#CE4574; --cat-other:#7C8C89;
+    --good:#4CAF6E; --good-soft:#173327; --neutral-status:#E0A63D; --neutral-status-soft:#332812;
+    --bad:#E5675B; --bad-soft:#3A1F1C;
+    --shadow-sm:0 1px 3px rgba(0,0,0,.3); --shadow-md:0 10px 28px rgba(0,0,0,.4);
+  }
+}
+:root[data-theme="dark"]{
+  --bg-page:#101615; --bg-surface:#17201E; --bg-surface-2:#1D2725;
+  --ink:#EAF2F0; --ink-muted:#A8B8B5; --ink-subtle:#728482;
+  --border:#2B3735; --border-soft:#222E2C;
+  --teal:#3FCFCF; --teal-dark:#7EE0DD; --teal-soft:#1B3230; --teal-tint:#1F3D3B;
+  --cat-social:#2FA8A8; --cat-news:#D6602E; --cat-radio:#BE49AC; --cat-forum:#B07A20;
+  --cat-print:#5486C2; --cat-tv:#CE4574; --cat-other:#7C8C89;
+  --good:#4CAF6E; --good-soft:#173327; --neutral-status:#E0A63D; --neutral-status-soft:#332812;
+  --bad:#E5675B; --bad-soft:#3A1F1C;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.3); --shadow-md:0 10px 28px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0; background:var(--bg-page); color:var(--ink);
+  font-family:var(--font-body); font-size:15px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:var(--font-display); font-weight:700; letter-spacing:-0.01em; margin:0; text-wrap:balance; color:var(--ink);}
+p{margin:0; text-wrap:pretty;}
+a{color:inherit;}
+::selection{background:var(--teal); color:#fff;}
+:focus-visible{outline:2px solid var(--teal); outline-offset:2px;}
+.tabular{font-variant-numeric:tabular-nums;}
+
+.wrap{max-width:1180px; margin:0 auto; padding:0 28px;}
+
+/* ---------- Utility bar ---------- */
+.utility{
+  background:var(--bg-surface); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:40;
+}
+.utility-inner{display:flex; align-items:center; gap:16px; padding:12px 28px; max-width:1180px; margin:0 auto; flex-wrap:wrap;}
+.utility img{height:20px; width:auto; display:block;}
+.logo-dark{display:none;}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .logo-light{display:none;}
+  :root:not([data-theme="light"]) .logo-dark{display:block;}
+}
+:root[data-theme="dark"] .logo-light{display:none;}
+:root[data-theme="dark"] .logo-dark{display:block;}
+.utility .divider{width:1px; height:18px; background:var(--border);}
+.utility .client{font-weight:600; font-size:13.5px; color:var(--ink);}
+.utility .spacer{flex:1;}
+.pill{
+  display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+  font-size:12px; font-weight:600; letter-spacing:.01em; white-space:nowrap;
+}
+.pill-teal{background:var(--teal-soft); color:var(--teal-dark);}
+.pill-ghost{background:var(--bg-surface-2); color:var(--ink-muted); border:1px solid var(--border);}
+
+/* ---------- Hero ---------- */
+.hero{padding:44px 0 30px; border-bottom:1px solid var(--border);}
+.hero-top{display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; margin-bottom:28px;}
+.eyebrow{font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--teal-dark);}
+.hero h1{font-size:clamp(28px,3.4vw,40px); margin-top:8px; max-width:680px;}
+.hero .sub{color:var(--ink-muted); font-size:15px; margin-top:10px; max-width:560px;}
+.hero-meta{text-align:right; font-size:13px; color:var(--ink-subtle); line-height:1.7;}
+.hero-meta b{color:var(--ink-muted); font-weight:600;}
+
+.kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:14px; overflow:hidden;}
+.kpi{background:var(--bg-surface); padding:20px 22px;}
+.kpi .label{font-size:12px; color:var(--ink-subtle); font-weight:600; text-transform:uppercase; letter-spacing:.04em;}
+.kpi .value{font-family:var(--font-mono); font-size:28px; font-weight:600; margin-top:8px; color:var(--ink); letter-spacing:-0.01em;}
+.kpi .note{font-size:12.5px; color:var(--ink-muted); margin-top:6px;}
+.kpi .note.good{color:var(--good);}
+.kpi .note.bad{color:var(--bad);}
+
+/* ---------- Sub nav ---------- */
+.subnav{
+  background:var(--bg-page); border-bottom:1px solid var(--border);
+  position:sticky; top:45px; z-index:30; backdrop-filter:blur(6px);
+}
+.subnav-inner{display:flex; gap:4px; overflow-x:auto; padding:0 28px; max-width:1180px; margin:0 auto; scrollbar-width:none;}
+.subnav-inner::-webkit-scrollbar{display:none;}
+.subnav a{
+  flex-shrink:0; padding:12px 14px; font-size:13px; font-weight:600; color:var(--ink-muted);
+  text-decoration:none; border-bottom:2px solid transparent; white-space:nowrap;
+}
+.subnav a:hover{color:var(--ink);}
+
+/* ---------- Sections ---------- */
+section{padding:44px 0; border-bottom:1px solid var(--border-soft);}
+section:last-of-type{border-bottom:none;}
+.section-head{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap;}
+.section-head h2{font-size:22px;}
+.section-num{font-family:var(--font-mono); font-size:12px; color:var(--teal-dark); font-weight:600;}
+.section-desc{color:var(--ink-muted); font-size:14px; max-width:640px; margin-top:6px;}
+
+.card{background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; box-shadow:var(--shadow-sm);}
+.card-pad{padding:22px 24px;}
+
+/* ---------- Exec summary ---------- */
+.summary-grid{display:grid; grid-template-columns:1.5fr 1fr; gap:20px;}
+.summary-grid p + p{margin-top:12px;}
+.summary-text{font-size:15px; color:var(--ink); line-height:1.7;}
+.summary-text b{font-weight:600;}
+.chip-list{display:flex; flex-direction:column; gap:10px;}
+.chip{display:flex; gap:12px; align-items:flex-start; padding:14px 16px; border-radius:10px; background:var(--bg-surface-2); border:1px solid var(--border-soft);}
+.chip .dot{width:8px; height:8px; border-radius:50%; margin-top:6px; flex-shrink:0;}
+.chip .txt b{display:block; font-size:13.5px; font-weight:600; color:var(--ink);}
+.chip .txt span{font-size:12.5px; color:var(--ink-muted);}
+
+/* ---------- Trend charts ---------- */
+.trend-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+.trend-card{background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px 12px;}
+.trend-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;}
+.trend-head .t{font-size:13px; font-weight:600; color:var(--ink);}
+.trend-head .v{font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted);}
+.trend-card svg{width:100%; height:auto; display:block;}
+.trend-foot{display:flex; justify-content:space-between; font-size:11px; color:var(--ink-subtle); margin-top:4px;}
+.trend-note{font-size:12px; color:var(--ink-muted); margin-top:8px; padding-top:8px; border-top:1px dashed var(--border);}
+
+.week-table{width:100%; border-collapse:collapse; margin-top:20px; font-size:13px;}
+.week-table th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-subtle); font-weight:600; padding:8px 12px; border-bottom:1px solid var(--border);}
+.week-table td{padding:10px 12px; border-bottom:1px solid var(--border-soft); color:var(--ink);}
+.week-table td.num, .week-table th.num{text-align:right; font-family:var(--font-mono);}
+.week-table tr:last-child td{border-bottom:none;}
+.overflow-x{overflow-x:auto;}
+
+/* ---------- Source type bars ---------- */
+.channel-layout{display:grid; grid-template-columns:1.1fr 1fr; gap:28px; align-items:start;}
+.barlist{display:flex; flex-direction:column; gap:14px;}
+.bar-row{display:grid; grid-template-columns:110px 1fr 64px; align-items:center; gap:12px;}
+.bar-row .name{font-size:13px; font-weight:600; color:var(--ink);}
+.bar-track{height:20px; background:var(--bg-surface-2); border-radius:5px; overflow:hidden; border:1px solid var(--border-soft);}
+.bar-fill{height:100%; border-radius:5px 0 0 5px;}
+.bar-row .pct{font-family:var(--font-mono); font-size:12.5px; color:var(--ink-muted); text-align:right;}
+
+/* ---------- Narrative theme cards ---------- */
+.theme-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px;}
+.theme-card{background:var(--bg-surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; display:flex; flex-direction:column; gap:10px;}
+.theme-card .top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.theme-card h4{font-size:14.5px; line-height:1.35;}
+.lean{flex-shrink:0; font-size:11px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap;}
+.lean-pos{background:var(--good-soft); color:var(--good);}
+.lean-neg{background:var(--bad-soft); color:var(--bad);}
+.lean-neu{background:var(--neutral-status-soft); color:var(--neutral-status);}
+.theme-card .stats{display:flex; gap:16px; font-family:var(--font-mono); font-size:12px; color:var(--ink-muted);}
+.theme-card .stats b{color:var(--ink); font-weight:600;}
+.theme-card p{font-size:12.8px; color:var(--ink-muted); line-height:1.55;}
+.theme-bar-track{height:5px; background:var(--bg-surface-2); border-radius:3px; overflow:hidden;}
+.theme-bar-fill{height:100%; background:var(--teal); border-radius:3px;}
+
+/* ---------- Sentiment ---------- */
+.sentiment-layout{display:grid; grid-template-columns:280px 1fr; gap:32px; align-items:center;}
+.donut-wrap{display:flex; flex-direction:column; align-items:center; gap:16px;}
+.donut{width:210px; height:210px; border-radius:50%; position:relative;}
+.donut-hole{position:absolute; inset:24px; background:var(--bg-surface); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+.donut-hole .big{font-family:var(--font-mono); font-size:26px; font-weight:700; color:var(--ink);}
+.donut-hole .lbl{font-size:11px; color:var(--ink-subtle); text-transform:uppercase; letter-spacing:.04em; margin-top:2px;}
+.legend{display:flex; flex-direction:column; gap:8px; width:100%;}
+.legend-row{display:flex; align-items:center; gap:8px; font-size:12.5px;}
+.legend-row .sw{width:10px; height:10px; border-radius:3px; flex-shrink:0;}
+.legend-row .lname{color:var(--ink); font-weight:600; flex:1;}
+.legend-row .lval{font-family:var(--font-mono); color:var(--ink-muted);}
+
+.sent-table{width:100%; border-collapse:collapse; font-size:13px;}
+.sent-table th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-subtle); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--border);}
+.sent-table td{padding:10px; border-bottom:1px solid var(--border-soft);}
+.sent-table td.num{font-family:var(--font-mono); text-align:right;}
+.mini-stack{display:flex; height:8px; border-radius:4px; overflow:hidden; width:120px;}
+
+/* ---------- Story cards ---------- */
+.story-list{display:flex; flex-direction:column; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden;}
+.story{background:var(--bg-surface); padding:16px 20px; display:grid; grid-template-columns:1fr auto; gap:16px; align-items:start;}
+.story .headline{font-size:14px; font-weight:600; color:var(--ink); line-height:1.4;}
+.story .meta{font-size:12px; color:var(--ink-subtle); margin-top:5px;}
+.story .take{font-size:12.8px; color:var(--ink-muted); margin-top:8px; line-height:1.5;}
+.story .reach{font-family:var(--font-mono); font-size:13px; font-weight:600; text-align:right; white-space:nowrap;}
+.story .reach .lbl{display:block; font-family:var(--font-body); font-weight:500; font-size:10.5px; color:var(--ink-subtle); text-transform:uppercase; letter-spacing:.03em; margin-top:2px;}
+.story.pos .reach{color:var(--good);}
+.story.neg .reach{color:var(--bad);}
+
+/* ---------- Concerns ---------- */
+.concern-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:14px;}
+.concern{background:var(--bg-surface); border:1px solid var(--border); border-left:3px solid var(--teal); border-radius:0 12px 12px 0; padding:16px 20px;}
+.concern h4{font-size:14px; margin-bottom:6px;}
+.concern p{font-size:13px; color:var(--ink-muted); line-height:1.55;}
+.concern .quote{margin-top:10px; padding:10px 12px; background:var(--bg-surface-2); border-radius:8px; font-size:12.5px; font-style:italic; color:var(--ink-muted); border:1px solid var(--border-soft);}
+
+/* ---------- Voices ---------- */
+.voice-group{margin-bottom:26px;}
+.voice-group:last-child{margin-bottom:0;}
+.voice-group-title{font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--teal-dark); margin-bottom:12px;}
+.voice-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px;}
+.voice-card{background:var(--bg-surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px;}
+.voice-card .name{font-size:13.5px; font-weight:600; color:var(--ink);}
+.voice-card .role{font-size:11.5px; color:var(--teal-dark); font-weight:600; margin-top:2px;}
+.voice-card .stat{font-family:var(--font-mono); font-size:12px; color:var(--ink-muted); margin-top:8px;}
+.voice-card .note{font-size:12px; color:var(--ink-muted); margin-top:6px; line-height:1.5;}
+
+/* ---------- Recommendations ---------- */
+.rec-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+.rec-col h3{font-size:13px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:14px; display:flex; align-items:center; gap:8px;}
+.rec-col .dot{width:9px; height:9px; border-radius:50%;}
+.rec-card{background:var(--bg-surface); border:1px solid var(--border); border-radius:10px; padding:15px 17px; margin-bottom:12px;}
+.rec-card .n{font-family:var(--font-mono); font-size:11px; color:var(--ink-subtle); font-weight:600;}
+.rec-card h4{font-size:13.5px; margin:6px 0 6px;}
+.rec-card p{font-size:12.5px; color:var(--ink-muted); line-height:1.55;}
+
+/* ---------- Footer ---------- */
+footer{padding:32px 0 48px; color:var(--ink-subtle); font-size:12px; line-height:1.7;}
+footer .foot-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+footer b{color:var(--ink-muted);}
+footer .logo-row{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+footer .logo-row img{height:16px;}
+
+@media (max-width: 860px){
+  .summary-grid, .channel-layout, .sentiment-layout, .rec-grid, footer .foot-grid{grid-template-columns:1fr;}
+  .trend-grid{grid-template-columns:1fr;}
+  .kpi-row{grid-template-columns:repeat(2,1fr);}
+  .concern-grid{grid-template-columns:1fr;}
+  .hero-top{flex-direction:column; align-items:flex-start;}
+  .hero-meta{text-align:left;}
+}
+</style>
+
+<!-- ============================================================ -->
+
+<div class="utility">
+  <div class="utility-inner">
+    <img class="logo-light" src="data:image/avif;base64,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" alt="Meltwater">
+    <img class="logo-dark" src="data:image/avif;base64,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" alt="Meltwater">
+    <div class="divider"></div>
+    <span class="client">Land Transport Authority · Singapore</span>
+    <div class="spacer"></div>
+    <span class="pill pill-ghost">28 Jul – 26 Aug 2026</span>
+    <span class="pill pill-teal">Internal · Corp. Comms use</span>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">Media &amp; social intelligence dashboard</div>
+        <h1>How Singapore is talking about LTA right now</h1>
+        <p class="sub">A four-week read of news, radio, forums and social conversation mentioning the Land Transport Authority — what's driving volume, who's shaping the narrative, and where citizen sentiment is heading.</p>
+      </div>
+      <div class="hero-meta">
+        <div><b>3,575</b> mentions analysed</div>
+        <div>28 Jul – 26 Aug 2026 (30 days)</div>
+        <div>Prepared by Meltwater · 26 Aug 2026</div>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="label">Total mentions</div>
+        <div class="value tabular">3,575</div>
+        <div class="note">≈119/day average · peak 268 on 5 Aug</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Total reach</div>
+        <div class="value tabular">1.56B</div>
+        <div class="note">Normalised for Reddit duplication · raw 1.66B</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Total engagement</div>
+        <div class="value tabular">150.8K</div>
+        <div class="note">Likes, shares, comments &amp; reactions</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Sentiment ratio</div>
+        <div class="value tabular">0.92:1</div>
+        <div class="note bad">pos:neg — near-even, slightly negative-leaning</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="subnav">
+  <div class="subnav-inner">
+    <a href="#summary">Executive summary</a>
+    <a href="#trend">Volume &amp; reach trend</a>
+    <a href="#channels">Where it's happening</a>
+    <a href="#narratives">Key narratives</a>
+    <a href="#sentiment">Sentiment</a>
+    <a href="#positive">Positive drivers</a>
+    <a href="#negative">Negative drivers</a>
+    <a href="#concerns">Citizen concerns</a>
+    <a href="#voices">Authors &amp; influencers</a>
+    <a href="#recommendations">Recommendations</a>
+  </div>
+</div>
+
+<div class="wrap">
+
+<!-- ================= 01 EXEC SUMMARY ================= -->
+<section id="summary">
+  <div class="section-head">
+    <div>
+      <span class="section-num">01</span>
+      <h2>Executive summary</h2>
+    </div>
+  </div>
+  <div class="summary-grid">
+    <div class="summary-text">
+      <p>Over the four weeks to 26 August, LTA generated <b>3,575 mentions</b> across news, radio, forums and social platforms, reaching an estimated <b>1.56 billion</b> people (normalised) and drawing <b>150,848 engagements</b>. Conversation was dominated by two good-news operational stories — a <b>record MRT reliability streak</b> (9 months without a major delay) and a wave of <b>bus &amp; interchange upgrades</b> — but sentiment overall sits only narrowly positive of negative (13.3% positive vs 14.4% negative among scoreable mentions), because a long tail of enforcement, transparency and affordability stories keeps pulling the conversation down.</p>
+      <p>The heaviest-volume single-day story was <b>personal mobility device (PMD) enforcement</b> in the KPE tunnel and Yishun (peak day: 5 Aug, 268 mentions), which also carries the most negative sentiment of any major theme (34.3% negative). Running alongside it, a steady <b>COE &amp; vehicle-policy</b> conversation — the proposed merger of COE Categories A and B, and tighter rules on deregistered cars — is generating real citizen anxiety about affordability and bidding transparency, concentrated in forum threads (HardwareZone) rather than news coverage.</p>
+      <p>A recurring pattern across the negative stories is <b>disclosure</b>: coverage of the bus-arrival vendor penalty and the SimplyGo fare glitch drew criticism less for the incident itself than for LTA "declining to disclose" figures — a framing that also surfaces unprompted in citizen comments on LTA's own Facebook page. Separately, a vocal citizen-watchdog layer (SG Road Vigilante, My Grandfather's Road) sustains a parallel, largely negative conversation about cross-border and reckless-driving enforcement that rarely touches mainstream press at all.</p>
+    </div>
+    <div class="chip-list">
+      <div class="chip"><span class="dot" style="background:var(--good)"></span><div class="txt"><b>Strongest positive story</b><span>MRT reliability record — 9 months without a major (&gt;30 min) delay, cited across CNA, ST and radio</span></div></div>
+      <div class="chip"><span class="dot" style="background:var(--bad)"></span><div class="txt"><b>Highest-reach negative story</b><span>SimplyGo pre-peak discount glitch affecting 210,000 journeys/day — 78.8M reach</span></div></div>
+      <div class="chip"><span class="dot" style="background:var(--cat-social)"></span><div class="txt"><b>Largest volume channel</b><span>Social network (40.5%) — but online news sets the narratives social then amplifies</span></div></div>
+      <div class="chip"><span class="dot" style="background:var(--neutral-status)"></span><div class="txt"><b>Watch item</b><span>COE Category A/B merger consultation — high forum engagement, low news volume, real affordability anxiety</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 TREND ================= -->
+<section id="trend">
+  <div class="section-head">
+    <div>
+      <span class="section-num">02</span>
+      <h2>Mentions trend — volume, engagement &amp; reach</h2>
+      <p class="section-desc">Daily figures, 28 Jul – 26 Aug 2026. Each metric is plotted on its own scale — shape, not absolute height, is what's comparable across the three.</p>
+    </div>
+  </div>
+  <div class="trend-grid">
+    <div class="trend-card">
+      <div class="trend-head"><span class="t">Volume (mentions/day)</span><span class="v tabular">peak 268</span></div>
+      <svg viewBox="0 0 860 130" preserveAspectRatio="none">
+        <defs><linearGradient id="g3885" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="var(--teal)" stop-opacity=".32"/>
+          <stop offset="1" stop-color="var(--teal)" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0.0 89.5 L29.7 50.0 L59.3 58.9 L89.0 26.6 L118.6 76.8 L148.3 92.5 L177.9 62.7 L207.6 33.4 L237.2 10.0 L266.9 58.1 L296.6 73.8 L326.2 81.0 L355.9 89.1 L385.5 93.8 L415.2 90.0 L444.8 90.4 L474.5 81.0 L504.1 40.2 L533.8 80.2 L563.4 96.8 L593.1 88.7 L622.8 85.7 L652.4 77.6 L682.1 74.2 L711.7 55.5 L741.4 65.3 L771.0 81.9 L800.7 88.3 L830.3 96.4 L860.0 110.8 L860 130 L0 130 Z" fill="url(#g3885)"/>
+        <path d="M0.0 89.5 L29.7 50.0 L59.3 58.9 L89.0 26.6 L118.6 76.8 L148.3 92.5 L177.9 62.7 L207.6 33.4 L237.2 10.0 L266.9 58.1 L296.6 73.8 L326.2 81.0 L355.9 89.1 L385.5 93.8 L415.2 90.0 L444.8 90.4 L474.5 81.0 L504.1 40.2 L533.8 80.2 L563.4 96.8 L593.1 88.7 L622.8 85.7 L652.4 77.6 L682.1 74.2 L711.7 55.5 L741.4 65.3 L771.0 81.9 L800.7 88.3 L830.3 96.4 L860.0 110.8" fill="none" stroke="var(--teal)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="237.2" cy="10.0" r="4" fill="var(--teal)"/>
+        <circle cx="237.2" cy="10.0" r="7" fill="var(--teal)" opacity="0.18"/>
+      </svg>
+      <div class="trend-foot"><span>28 Jul</span><span>11 Aug</span><span>26 Aug</span></div>
+      <div class="trend-note">Peak: 5 Aug — PMD/KPE tunnel enforcement stories broke alongside COE consultation coverage.</div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-head"><span class="t">Engagement/day</span><span class="v tabular">peak 27.4K</span></div>
+      <svg viewBox="0 0 860 130" preserveAspectRatio="none">
+        <defs><linearGradient id="g6256" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="var(--teal)" stop-opacity=".32"/>
+          <stop offset="1" stop-color="var(--teal)" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0.0 120.6 L29.7 92.5 L59.3 46.1 L89.0 99.2 L118.6 120.8 L148.3 110.6 L177.9 10.0 L207.6 17.1 L237.2 69.1 L266.9 119.2 L296.6 117.7 L326.2 110.6 L355.9 111.7 L385.5 117.0 L415.2 121.6 L444.8 115.3 L474.5 106.7 L504.1 102.4 L533.8 110.2 L563.4 122.8 L593.1 115.4 L622.8 105.0 L652.4 105.9 L682.1 114.5 L711.7 115.2 L741.4 121.8 L771.0 114.8 L800.7 121.5 L830.3 115.2 L860.0 122.8 L860 130 L0 130 Z" fill="url(#g6256)"/>
+        <path d="M0.0 120.6 L29.7 92.5 L59.3 46.1 L89.0 99.2 L118.6 120.8 L148.3 110.6 L177.9 10.0 L207.6 17.1 L237.2 69.1 L266.9 119.2 L296.6 117.7 L326.2 110.6 L355.9 111.7 L385.5 117.0 L415.2 121.6 L444.8 115.3 L474.5 106.7 L504.1 102.4 L533.8 110.2 L563.4 122.8 L593.1 115.4 L622.8 105.0 L652.4 105.9 L682.1 114.5 L711.7 115.2 L741.4 121.8 L771.0 114.8 L800.7 121.5 L830.3 115.2 L860.0 122.8" fill="none" stroke="var(--teal)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="177.9" cy="10.0" r="4" fill="var(--teal)"/>
+        <circle cx="177.9" cy="10.0" r="7" fill="var(--teal)" opacity="0.18"/>
+      </svg>
+      <div class="trend-foot"><span>28 Jul</span><span>11 Aug</span><span>26 Aug</span></div>
+      <div class="trend-note">Peak: 3 Aug — driven by a high-engagement Instagram post from Mothership.</div>
+    </div>
+    <div class="trend-card">
+      <div class="trend-head"><span class="t">Reach/day</span><span class="v tabular">peak 164.5M</span></div>
+      <svg viewBox="0 0 860 130" preserveAspectRatio="none">
+        <defs><linearGradient id="g8763" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stop-color="var(--teal)" stop-opacity=".32"/>
+          <stop offset="1" stop-color="var(--teal)" stop-opacity="0"/>
+        </linearGradient></defs>
+        <path d="M0.0 116.5 L29.7 87.2 L59.3 16.9 L89.0 64.0 L118.6 112.3 L148.3 105.7 L177.9 73.6 L207.6 10.0 L237.2 35.7 L266.9 90.1 L296.6 100.4 L326.2 99.6 L355.9 90.1 L385.5 115.6 L415.2 106.7 L444.8 57.1 L474.5 102.2 L504.1 61.6 L533.8 107.2 L563.4 108.7 L593.1 101.7 L622.8 94.6 L652.4 95.7 L682.1 38.7 L711.7 99.1 L741.4 45.0 L771.0 99.6 L800.7 109.5 L830.3 110.7 L860.0 114.4 L860 130 L0 130 Z" fill="url(#g8763)"/>
+        <path d="M0.0 116.5 L29.7 87.2 L59.3 16.9 L89.0 64.0 L118.6 112.3 L148.3 105.7 L177.9 73.6 L207.6 10.0 L237.2 35.7 L266.9 90.1 L296.6 100.4 L326.2 99.6 L355.9 90.1 L385.5 115.6 L415.2 106.7 L444.8 57.1 L474.5 102.2 L504.1 61.6 L533.8 107.2 L563.4 108.7 L593.1 101.7 L622.8 94.6 L652.4 95.7 L682.1 38.7 L711.7 99.1 L741.4 45.0 L771.0 99.6 L800.7 109.5 L830.3 110.7 L860.0 114.4" fill="none" stroke="var(--teal)" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="207.6" cy="10.0" r="4" fill="var(--teal)"/>
+        <circle cx="207.6" cy="10.0" r="7" fill="var(--teal)" opacity="0.18"/>
+      </svg>
+      <div class="trend-foot"><span>28 Jul</span><span>11 Aug</span><span>26 Aug</span></div>
+      <div class="trend-note">Peak: 4 Aug — a high-syndication news day (MRT map guide + PMD coverage).</div>
+    </div>
+  </div>
+
+  <div class="overflow-x">
+  <table class="week-table">
+    <thead><tr><th>Week</th><th class="num">Mentions</th><th class="num">Reach</th><th class="num">Engagement</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>28 Jul – 3 Aug</td><td class="num">822</td><td class="num">348.0M</td><td class="num">37,089</td><td>Baseline week; MRT-map guide syndication lifts reach</td></tr>
+      <tr><td>4 – 10 Aug</td><td class="num">1,081</td><td class="num">531.6M</td><td class="num">75,286</td><td>Highest-volume week — PMD enforcement + COE consultation coverage</td></tr>
+      <tr><td>11 – 17 Aug</td><td class="num">695</td><td class="num">301.2M</td><td class="num">17,298</td><td>Quietest week; tactile-tile complaints emerge (14 Aug)</td></tr>
+      <tr><td>18 – 24 Aug</td><td class="num">797</td><td class="num">423.4M</td><td class="num">18,160</td><td>SimplyGo glitch (22 Aug) + cyclist-enforcement story</td></tr>
+      <tr><td>25 – 26 Aug*</td><td class="num">180</td><td class="num">53.9M</td><td class="num">3,015</td><td>*Partial window — 2 days only, data pulled 26 Aug 1:59pm SGT</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ================= 03 CHANNELS ================= -->
+<section id="channels">
+  <div class="section-head">
+    <div>
+      <span class="section-num">03</span>
+      <h2>Where the conversation lives</h2>
+      <p class="section-desc">Volume by source type, and which layer actually sets the narrative versus amplifies it.</p>
+    </div>
+  </div>
+  <div class="channel-layout">
+    <div class="barlist">
+      <div class="bar-row">
+        <span class="name">Social network</span>
+        <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:var(--cat-social)"></div></div>
+        <span class="pct tabular">40.5%</span>
+      </div>
+<div class="bar-row">
+        <span class="name">Online news</span>
+        <div class="bar-track"><div class="bar-fill" style="width:62.9%;background:var(--cat-news)"></div></div>
+        <span class="pct tabular">25.5%</span>
+      </div>
+<div class="bar-row">
+        <span class="name">Radio</span>
+        <div class="bar-track"><div class="bar-fill" style="width:33.4%;background:var(--cat-radio)"></div></div>
+        <span class="pct tabular">13.5%</span>
+      </div>
+<div class="bar-row">
+        <span class="name">Forum</span>
+        <div class="bar-track"><div class="bar-fill" style="width:29.2%;background:var(--cat-forum)"></div></div>
+        <span class="pct tabular">11.8%</span>
+      </div>
+<div class="bar-row">
+        <span class="name">Print</span>
+        <div class="bar-track"><div class="bar-fill" style="width:10.3%;background:var(--cat-print)"></div></div>
+        <span class="pct tabular">4.2%</span>
+      </div>
+<div class="bar-row">
+        <span class="name">TV</span>
+        <div class="bar-track"><div class="bar-fill" style="width:6.1%;background:var(--cat-tv)"></div></div>
+        <span class="pct tabular">2.5%</span>
+      </div>
+<div class="bar-row">
+        <span class="name">Other (RSS/blog/cmts)</span>
+        <div class="bar-track"><div class="bar-fill" style="width:5.0%;background:var(--cat-other)"></div></div>
+        <span class="pct tabular">2.0%</span>
+      </div>
+      <div class="chip" style="margin-top:8px;">
+        <span class="dot" style="background:var(--cat-news)"></span>
+        <div class="txt"><b>Narrative-setting vs. amplifying</b><span>Online news + print + TV (32.2% of volume) originate almost every named story in this report. Social, radio and forum (67.8%) mostly repeat, react to, or debate what news breaks first.</span></div>
+      </div>
+      <div class="chip">
+        <span class="dot" style="background:var(--cat-social)"></span>
+        <div class="txt"><b>One channel, many voices</b><span>"Social network" blends four very different things: press-page reposts, citizen-watchdog comment threads, enthusiast fleet-tracking accounts, and one vehicle-plate classifieds account — see &sect;09 for who's who.</span></div>
+      </div>
+    </div>
+    <div class="summary-text" style="font-size:13.5px;">
+      <p><b>Online news breaks the story; social carries it.</b> Online news (25.5% of volume) is where nearly every substantive narrative in this report originates — CNA, The Straits Times, AsiaOne and Mothership account for the MRT-reliability record, the PMD enforcement operations, the SimplyGo glitch and the tactile-tile complaints. It is the highest-authority, most policy-literate layer.</p>
+      <p style="margin-top:10px;"><b>Social network is the largest single channel by volume (40.5%)</b> but is a mixed bag: official Straits Times/CNA/Mothership page reposts and their comment threads, citizen-watchdog communities (SG Road Vigilante, My Grandfather's Road), transport-enthusiast YouTube/Instagram accounts, automated bus-fleet spotting posts, and one active vehicle-plate classifieds account (carplatemart.sg, 111 posts) that carries no editorial content at all.</p>
+      <p style="margin-top:10px;"><b>Forums (11.8%) are where COE/vehicle-policy anxiety concentrates</b> — HardwareZone threads on the proposed Category A/B merger run long and detailed, well ahead of how much mainstream coverage the consultation itself has received.</p>
+      <p style="margin-top:10px;"><b>Radio (13.5%) is almost entirely repackaged news</b> — talk-radio bulletins reading out the same CNA/ST headlines — so it reinforces rather than originates narrative.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 NARRATIVES ================= -->
+<section id="narratives">
+  <div class="section-head">
+    <div>
+      <span class="section-num">04</span>
+      <h2>Key narratives</h2>
+      <p class="section-desc">Ten distinct storylines identified in the coverage, ranked by volume. "Lean" reflects the balance of positive vs. negative sentiment within each theme.</p>
+    </div>
+  </div>
+  <div class="theme-grid">
+    <div class="theme-card">
+        <div class="top"><h4>MRT / rail network &amp; reliability</h4><span class="lean lean-pos">Net positive</span></div>
+        <div class="stats"><span><b>387</b> mentions</span><span><b>338.4M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:100.0%"></div></div>
+        <p>Record 9-month no-major-delay reliability streak, Cross Island Line construction (+ Punggol noise complaints), new CR20 station, Olly the humanoid robot trial at Little India, SMRT–Guangzhou Metro JV bid.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Bus services &amp; BRT</h4><span class="lean lean-neu">Mixed / neutral</span></div>
+        <div class="stats"><span><b>220</b> mentions</span><span><b>100.0M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:56.8%"></div></div>
+        <p>Interchange upgrades (Bishan, Tampines), new AI bus-lane/road-defect camera system, arrival-system vendor penalised for repeat disruptions, enhanced feeder routes.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Recruitment &amp; procurement postings</h4><span class="lean lean-neu">Mixed / neutral</span></div>
+        <div class="stats"><span><b>192</b> mentions</span><span><b>108.4M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:49.6%"></div></div>
+        <p>Contractor and engineer hiring for LTA infrastructure projects (MyCareersFuture listings) — industry/workforce activity, not public sentiment.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>PMD / illegal device enforcement</h4><span class="lean lean-neg">Net negative</span></div>
+        <div class="stats"><span><b>175</b> mentions</span><span><b>66.1M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:45.2%"></div></div>
+        <p>High-speed modified PMDs seized in the KPE tunnel and Yishun; "active mobility enforcement" operations draw citizen frustration that action is reactive.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>COE &amp; vehicle policy</h4><span class="lean lean-neg">Net negative</span></div>
+        <div class="stats"><span><b>171</b> mentions</span><span><b>29.0M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:44.2%"></div></div>
+        <p>Proposed merger of COE Categories A and B under public consultation; tighter rules on deregistered cars amid a rise in illegal road use.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Road safety &amp; traffic enforcement</h4><span class="lean lean-neg">Net negative</span></div>
+        <div class="stats"><span><b>102</b> mentions</span><span><b>38.4M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:26.4%"></div></div>
+        <p>Speeding penalties, a viral cyclist-chase enforcement operation (18 nabbed), and citizen complaints about cross-border vehicles evading fines.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Taxi / private-hire / ride-hailing</h4><span class="lean lean-neu">Mixed / neutral</span></div>
+        <div class="stats"><span><b>91</b> mentions</span><span><b>38.6M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:23.5%"></div></div>
+        <p>Grab/PHV fleet-growth debate; a National Day Rally proposal to use self-driving vehicles to ease the bus-captain and taxi-driver shortage.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Cross-border transport</h4><span class="lean lean-neg">Net negative</span></div>
+        <div class="stats"><span><b>31</b> mentions</span><span><b>12.3M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:8.0%"></div></div>
+        <p>RTS Link's Bukit Chagar station connectivity (positive) set against citizen frustration over Malaysian-registered vehicles evading Singapore fines.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Facial recognition / biometric trial</h4><span class="lean lean-neu">Mixed / neutral</span></div>
+        <div class="stats"><span><b>29</b> mentions</span><span><b>12.8M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:7.5%"></div></div>
+        <p>Closed trial of facial-profile technology on a pilot MRT line (Pongo Coast) — mostly neutral, curious coverage; privacy framing largely absent so far.</p>
+      </div>
+<div class="theme-card">
+        <div class="top"><h4>Tactile tiles / pedestrian safety</h4><span class="lean lean-neg">Net negative</span></div>
+        <div class="stats"><span><b>20</b> mentions</span><span><b>21.6M</b> reach</span></div>
+        <div class="theme-bar-track"><div class="theme-bar-fill" style="width:5.2%"></div></div>
+        <p>Residents report tactile tiles (installed for the visually impaired) as a slip/trip hazard in HDB estates — a design-credibility story, set against a positive "Friendly Streets" pedestrian programme.</p>
+      </div>
+  </div>
+</section>
+
+<!-- ================= 05 SENTIMENT ================= -->
+<section id="sentiment">
+  <div class="section-head">
+    <div>
+      <span class="section-num">05</span>
+      <h2>Sentiment overview</h2>
+      <p class="section-desc">Of 3,294 mentions with scoreable text (281 image-only social posts, 7.9% of total volume, carry no caption text and are excluded).</p>
+    </div>
+  </div>
+  <div class="sentiment-layout">
+    <div class="donut-wrap">
+      <div class="donut" style="background:conic-gradient(var(--neutral-status) 0% 72.3%, var(--bad) 72.3% 86.7%, var(--good) 86.7% 100%);">
+        <div class="donut-hole"><div class="big tabular">72.3%</div><div class="lbl">Neutral</div></div>
+      </div>
+      <div class="legend">
+        <div class="legend-row"><span class="sw" style="background:var(--neutral-status)"></span><span class="lname">Neutral</span><span class="lval tabular">2,383 · 72.3%</span></div>
+        <div class="legend-row"><span class="sw" style="background:var(--bad)"></span><span class="lname">Negative</span><span class="lval tabular">474 · 14.4%</span></div>
+        <div class="legend-row"><span class="sw" style="background:var(--good)"></span><span class="lname">Positive</span><span class="lval tabular">437 · 13.3%</span></div>
+      </div>
+    </div>
+    <div class="overflow-x">
+    <table class="sent-table">
+      <thead><tr><th>Source type</th><th class="num">Mentions</th><th>Sentiment mix</th><th class="num">% negative</th></tr></thead>
+      <tbody>
+        <tr><td>Comments</td><td class="num tabular">22</td><td><div class="mini-stack"><div style="width:4.5%;background:var(--good)"></div><div style="width:40.9%;background:var(--neutral-status)"></div><div style="width:54.5%;background:var(--bad)"></div></div></td><td class="num tabular">54.5%</td></tr>
+        <tr><td>Print</td><td class="num tabular">149</td><td><div class="mini-stack"><div style="width:12.8%;background:var(--good)"></div><div style="width:79.9%;background:var(--neutral-status)"></div><div style="width:7.4%;background:var(--bad)"></div></div></td><td class="num tabular">7.4%</td></tr>
+        <tr><td>Online news</td><td class="num tabular">911</td><td><div class="mini-stack"><div style="width:16.2%;background:var(--good)"></div><div style="width:68.9%;background:var(--neutral-status)"></div><div style="width:14.8%;background:var(--bad)"></div></div></td><td class="num tabular">14.8%</td></tr>
+        <tr><td>Forum</td><td class="num tabular">423</td><td><div class="mini-stack"><div style="width:3.1%;background:var(--good)"></div><div style="width:86.5%;background:var(--neutral-status)"></div><div style="width:10.4%;background:var(--bad)"></div></div></td><td class="num tabular">10.4%</td></tr>
+        <tr><td>Social network</td><td class="num tabular">1,448</td><td><div class="mini-stack"><div style="width:13.9%;background:var(--good)"></div><div style="width:49.4%;background:var(--neutral-status)"></div><div style="width:17.3%;background:var(--bad)"></div></div></td><td class="num tabular">17.3%</td></tr>
+        <tr><td>Radio</td><td class="num tabular">483</td><td><div class="mini-stack"><div style="width:7.0%;background:var(--good)"></div><div style="width:91.3%;background:var(--neutral-status)"></div><div style="width:1.7%;background:var(--bad)"></div></div></td><td class="num tabular">1.7%</td></tr>
+        <tr><td>TV</td><td class="num tabular">89</td><td><div class="mini-stack"><div style="width:18.0%;background:var(--good)"></div><div style="width:77.5%;background:var(--neutral-status)"></div><div style="width:4.5%;background:var(--bad)"></div></div></td><td class="num tabular">4.5%</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 06 POSITIVE ================= -->
+<section id="positive">
+  <div class="section-head">
+    <div>
+      <span class="section-num">06</span>
+      <h2>Top positive sentiment drivers</h2>
+    </div>
+  </div>
+  <div class="story-list">
+    <div class="story pos">
+        <div><div class="headline">MRT reliability improves in July; record 9 months without a major delay of 30 minutes or more</div><div class="meta">The Straits Times / CNA · 14 Aug</div><div class="take">The single most-repeated good-news story of the window — cited by CNA, ST and radio bulletins alike. Worth building a milestone moment around.</div></div>
+        <div class="reach tabular">4.4–4.6M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story pos">
+        <div><div class="headline">LTA to roll out AI system using bus cameras to detect bus lane encroachments and road defects</div><div class="meta">Channel NewsAsia · 21 Aug</div><div class="take">Innovation framing landed well — positioned as proactive enforcement and maintenance, not surveillance.</div></div>
+        <div class="reach tabular">4.6M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story pos">
+        <div><div class="headline">Six more bus interchanges — including Bishan and Tampines — to get energy-efficient, family-friendly upgrades</div><div class="meta">CNA / The Straits Times · 18 Aug</div><div class="take">Commuter-facing capital investment with a "family-friendly" framing that resonated in comments.</div></div>
+        <div class="reach tabular">4.3–4.6M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story pos">
+        <div><div class="headline">Four new pedestrian-friendly "Friendly Streets" completed in Bukit Panjang, Pek Kio, Sembawang and Tiong Bahru</div><div class="meta">The Straits Times · 4 Aug</div><div class="take">A walkability win that partially offsets the tactile-tile complaints surfacing in the same estates.</div></div>
+        <div class="reach tabular">4.3M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story pos">
+        <div><div class="headline">NDR 2026: self-driving vehicles proposed to ease bus-captain shortage and ageing taxi workforce</div><div class="meta">AsiaOne · 23 Aug</div><div class="take">Tied to the National Day Rally; framed in coverage as a workforce solution rather than a job-replacement threat.</div></div>
+        <div class="reach tabular">2.6M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story pos">
+        <div><div class="headline">Direct citizen replies on LTA's own Facebook page</div><div class="meta">Meta / Facebook · throughout</div><div class="take">52% of citizens who comment directly on LTA's own page do so positively — thanking drivers, praising "smart MRT" and new pedestrian crossings.</div></div>
+        <div class="reach tabular">n/a — 44 comments<span class="lbl">Reach</span></div>
+      </div>
+  </div>
+</section>
+
+<!-- ================= 07 NEGATIVE ================= -->
+<section id="negative">
+  <div class="section-head">
+    <div>
+      <span class="section-num">07</span>
+      <h2>Top negative sentiment drivers</h2>
+    </div>
+  </div>
+  <div class="story-list">
+    <div class="story neg">
+        <div><div class="headline">SimplyGo fixes two-day pre-peak discount glitch that affected 210,000 journeys a day</div><div class="meta">MSN Singapore / The Straits Times · 22 Aug</div><div class="take">The highest-reach negative story of the period. Fixed quickly, but the "210,000 journeys affected" figure anchored coverage.</div></div>
+        <div class="reach tabular">78.8M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story neg">
+        <div><div class="headline">Slips, falls and stuck wheels: residents raise concerns over tactile tiles in HDB estates</div><div class="meta">Channel NewsAsia · 17 Aug</div><div class="take">An accessibility feature meant to help the visually impaired is being reported as a hazard for others — a design/maintenance credibility issue.</div></div>
+        <div class="reach tabular">4.6M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story neg">
+        <div><div class="headline">Bus arrival system vendor penalised for 3 of 4 disruptions; LTA declines to disclose the amount</div><div class="meta">The Straits Times · 5 Aug</div><div class="take">Criticism centred on the non-disclosure, not the disruption itself — a recurring transparency complaint.</div></div>
+        <div class="reach tabular">4.3–4.4M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story neg">
+        <div><div class="headline">PMD enforcement: youth caught with illegally modified device near 100km/h; duo nabbed in KPE tunnel</div><div class="meta">CNA / AsiaOne · 4–13 Aug</div><div class="take">Coverage is factual and broadly supportive of enforcement, but comments beneath it frame LTA as reactive to repeat offenders rather than preventive.</div></div>
+        <div class="reach tabular">~11M combined<span class="lbl">Reach</span></div>
+      </div>
+<div class="story neg">
+        <div><div class="headline">Cyclists in viral video chased by Traffic Police among 18 nabbed in enforcement operation</div><div class="meta">The Straits Times · 23 Aug</div><div class="take">The enforcement method itself — not just the offence — became part of the story, drawing scrutiny of tactics used.</div></div>
+        <div class="reach tabular">4.4M<span class="lbl">Reach</span></div>
+      </div>
+<div class="story neg">
+        <div><div class="headline">"LTA and TP always sleeping" — citizen comments on cross-border vehicle fine evasion</div><div class="meta">SG Road Vigilante (Facebook) · ongoing</div><div class="take">A recurring, emotionally charged complaint about foreign-registered vehicles evading fines, independent of any single article.</div></div>
+        <div class="reach tabular">n/a — community thread<span class="lbl">Reach</span></div>
+      </div>
+  </div>
+</section>
+
+<!-- ================= 08 CONCERNS ================= -->
+<section id="concerns">
+  <div class="section-head">
+    <div>
+      <span class="section-num">08</span>
+      <h2>Top citizen concerns</h2>
+      <p class="section-desc">Drawn from direct citizen comments on LTA's own Facebook page and on community pages (SG Road Vigilante, My Grandfather's Road, AsiaOne, Mothership) — the closest thing to unfiltered public reaction in this dataset.</p>
+    </div>
+  </div>
+  <div class="concern-grid">
+    <div class="concern"><h4>COE affordability &amp; bidding transparency</h4><p>Citizens want visibility into who actually wins COE bids and question dealer participation in the process, framing it as a driver of prices beyond reach of average buyers.</p><div class="quote">"Show actual statistics of who gets the COE per bid — that is the best answer."</div></div>
+<div class="concern"><h4>Cross-border enforcement gap</h4><p>A recurring perception that Malaysian-registered vehicles with outstanding Singapore fines move freely across the border, with calls for tighter LTA–ICA–Traffic Police coordination.</p><div class="quote">"TP n LTA how come not coordinated with ICA? What is happening to taxpayers' money?"</div></div>
+<div class="concern"><h4>PMD/e-scooter repeat offending</h4><p>Enforcement is seen as reactive — seizing modified, high-speed devices after the fact rather than preventing their use in the first place.</p><div class="quote">"The PMD mafia gangs plough through park connectors — was this done throughout the night too?"</div></div>
+<div class="concern"><h4>Private-hire &amp; leasing fleet growth</h4><p>Concern that unmanaged growth in Grab/PHV and car-leasing fleets will worsen congestion and add further pressure to COE prices over time.</p><div class="quote">"Car leasing companies and PHV numbers, if uncontrolled, will definitely eat into..."</div></div>
+<div class="concern"><h4>Tactile-tile &amp; footpath accessibility design</h4><p>A feature installed to protect visually impaired pedestrians is being reported by other residents as a slip and trip hazard, prompting calls for a redesign review.</p><div class="quote">Residents raised concerns after an LTA review of tactile tiles in HDB estates (CNA, 17 Aug).</div></div>
+<div class="concern"><h4>Rail-expansion construction noise</h4><p>Punggol residents affected by Cross Island Line works are asking for clearer noise-mitigation measures and communication timelines.</p><div class="quote">"It's very noisy" — residents quoted in The Straits Times, 13 Aug.</div></div>
+<div class="concern"><h4>General data transparency</h4><p>A trust deficit recurs across COE bidding, vendor penalties and enforcement statistics whenever LTA declines to publish specific figures.</p><div class="quote">"You hold the full set of data — up to you how you spin the story. These data are never transparent."</div></div>
+  </div>
+</section>
+
+<!-- ================= 09 VOICES ================= -->
+<section id="voices">
+  <div class="section-head">
+    <div>
+      <span class="section-num">09</span>
+      <h2>Key authors &amp; influencers</h2>
+    </div>
+  </div>
+  <div class="voice-group"><div class="voice-group-title">Press &amp; journalists</div><div class="voice-grid"><div class="voice-card"><div class="name">Daniel Lai</div><div class="role">The Straits Times — transport desk</div><div class="stat tabular">6 articles · 95.1M reach</div><div class="note">Broke the SimplyGo pre-peak discount glitch story (22 Aug).</div></div>
+<div class="voice-card"><div class="name">Esther Loi</div><div class="role">The Straits Times — transport desk</div><div class="stat tabular">25 articles · 56.7M reach</div><div class="note">Most prolific named byline on the LTA beat this window; covered the Olly robot trial and MRT stories.</div></div>
+<div class="voice-card"><div class="name">Sean Ler</div><div class="role">The Straits Times</div><div class="stat tabular">20 articles · 49.0M reach</div><div class="note">Regular contributor across bus and rail coverage.</div></div>
+<div class="voice-card"><div class="name">Lee Nian Tjoe</div><div class="role">The Straits Times</div><div class="stat tabular">19 articles · 44.2M reach</div><div class="note">Covered enforcement and policy stories.</div></div>
+<div class="voice-card"><div class="name">Aqil Hamzah</div><div class="role">The Straits Times</div><div class="stat tabular">19 articles · 35.7M reach</div><div class="note">Covered enforcement and community-impact stories.</div></div>
+<div class="voice-card"><div class="name">Ilyas Sholihyn</div><div class="role">The Straits Times</div><div class="stat tabular">2 articles · 78.9M reach</div><div class="note">High per-article reach — outsized syndication rather than volume.</div></div>
+<div class="voice-card"><div class="name">Belmont Lay</div><div class="role">Mothership</div><div class="stat tabular">8 articles · 14.3M reach</div><div class="note">Mothership's transport-beat coverage, more citizen-tone than ST/CNA.</div></div></div></div>
+<div class="voice-group"><div class="voice-group-title">Official voices</div><div class="voice-grid"><div class="voice-card"><div class="name">Ong Ye Kung</div><div class="role">Minister for Transport — official Facebook</div><div class="stat tabular">2,043 engagements · 227K reach (25 Aug)</div><div class="note">The single most-engaged official voice in the window.</div></div>
+<div class="voice-card"><div class="name">Land Transport Authority — official Facebook page</div><div class="role">"We Keep Your World Moving"</div><div class="stat tabular">44 direct citizen comments</div><div class="note">Net favourable: 52% positive, 32% neutral, 16% negative — LTA's own page is where the most balanced citizen reaction actually happens.</div></div></div></div>
+<div class="voice-group"><div class="voice-group-title">Community &amp; citizen-watchdog pages</div><div class="voice-grid"><div class="voice-card"><div class="name">SG Road Vigilante (SGRV)</div><div class="role">Dashcam / citizen-watchdog community</div><div class="stat tabular">59 comment threads</div><div class="note">Vocal, frequently critical of enforcement pace on reckless driving and cross-border vehicles — functions as an informal court of public opinion, largely outside mainstream press.</div></div>
+<div class="voice-card"><div class="name">My Grandfather's Road</div><div class="role">Dashcam / road-safety community page</div><div class="stat tabular">37 comment threads</div><div class="note">Mixed sentiment (19 negative / 9 positive / 9 neutral); commenters often address LTA directly by name.</div></div></div></div>
+<div class="voice-group"><div class="voice-group-title">Enthusiast / niche creators</div><div class="voice-grid"><div class="voice-card"><div class="name">Joel SG Transport</div><div class="role">YouTube — bus fleet tracking</div><div class="stat tabular">42 uploads</div><div class="note">Niche but consistent transport-enthusiast content; loyal following, low individual reach.</div></div>
+<div class="voice-card"><div class="name">SG3251K Transportations</div><div class="role">YouTube — rail fleet tracking</div><div class="stat tabular">20 uploads</div><div class="note">Rail-spotting community channel; documents SMRT/train movements.</div></div></div></div>
+<div class="voice-group"><div class="voice-group-title">Noted — not a narrative driver</div><div class="voice-grid"><div class="voice-card"><div class="name">carplatemart.sg</div><div class="role">Instagram — vehicle number-plate marketplace</div><div class="stat tabular">111 posts</div><div class="note">Commercial classifieds, not editorial or citizen-sentiment content — the single largest "author" by post count, but not a narrative driver.</div></div></div></div>
+</section>
+
+<!-- ================= 10 RECOMMENDATIONS ================= -->
+<section id="recommendations">
+  <div class="section-head">
+    <div>
+      <span class="section-num">10</span>
+      <h2>Recommendations &amp; strategy</h2>
+    </div>
+  </div>
+  <div class="rec-grid">
+    <div class="rec-col">
+      <h3 style="color:var(--bad)"><span class="dot" style="background:var(--bad)"></span>Urgent</h3>
+      <div class="rec-card"><div class="n">01</div><h4>Publish the numbers behind "LTA declines to disclose"</h4><p>The bus-arrival vendor penalty and COE bidding process are the two recurring "non-disclosure" flashpoints. Publishing concrete figures — even retroactively — would defuse a pattern that keeps resurfacing across unrelated stories.</p></div>
+<div class="rec-card"><div class="n">02</div><h4>Get ahead of the COE Category A/B consultation narrative</h4><p>Forum debate (HardwareZone) is running well ahead of mainstream coverage. A plain-language explainer on who benefits and how bidding data is reported would pre-empt the affordability narrative before it hardens.</p></div>
+<div class="rec-card"><div class="n">03</div><h4>Address the cross-border enforcement perception directly</h4><p>"LTA and TP always sleeping" is a recurring, emotionally-charged complaint on citizen-watchdog pages. A visible, quantified update on cross-border fine recovery (with ICA) would directly counter this.</p></div>
+    </div>
+    <div class="rec-col">
+      <h3 style="color:var(--good)"><span class="dot" style="background:var(--good)"></span>Amplify</h3>
+      <div class="rec-card"><div class="n">01</div><h4>Turn the MRT reliability record into a sustained moment</h4><p>The 9-month no-major-delay streak is the strongest positive asset in the dataset but reads as a one-off news cycle. A milestone campaign ("month 10", "month 12"...) would keep compounding the win.</p></div>
+<div class="rec-card"><div class="n">02</div><h4>Lead with the AI bus-camera and Friendly Streets stories</h4><p>Both landed as clear, well-received innovation/investment stories with almost no negative reaction — under-promoted relative to their positive reception. Good candidates for owned-channel amplification.</p></div>
+<div class="rec-card"><div class="n">03</div><h4>Resource LTA's own Facebook page as a frontline channel</h4><p>It is the one channel in this dataset where citizen sentiment is net positive (52%) — direct engagement there (replies, acknowledgement) has a better ROI than most earned-media activity.</p></div>
+    </div>
+    <div class="rec-col">
+      <h3 style="color:var(--neutral-status)"><span class="dot" style="background:var(--neutral-status)"></span>Monitor</h3>
+      <div class="rec-card"><div class="n">01</div><h4>Track the tactile-tile and Cross Island Line construction-noise threads</h4><p>Both are small in volume (20 and part of 387 mentions) but hyper-local and reputationally sticky — worth a standing watch given fall-risk and quality-of-life framing.</p></div>
+<div class="rec-card"><div class="n">02</div><h4>Watch sentiment on the Pongo Coast facial-recognition trial</h4><p>Currently neutral/curious with no privacy backlash — but biometric trials can turn quickly once a critical voice picks it up. Prepare a Q&A in advance.</p></div>
+<div class="rec-card"><div class="n">03</div><h4>Keep an eye on PHV/leasing fleet-growth commentary</h4><p>Currently a background COE-adjacent concern rather than its own story — but one that could consolidate into a bigger affordability narrative if fleet numbers keep rising.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div class="logo-row"><img class="logo-light" src="data:image/avif;base64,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" alt="Meltwater"><img class="logo-dark" src="data:image/avif;base64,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" alt="Meltwater"></div>
+        <div>Media &amp; Social Intelligence Dashboard · Land Transport Authority (Singapore) · 28 Jul – 26 Aug 2026<br>
+        Data sourced from Meltwater · Search: <i>caseSensitive:(LTA) OR land transport authority OR 陆路交通管理局 OR Penguasa Pengangkutan Darat…</i><br>
+        Prepared for internal LTA corporate-communications use · Human review required before external action.</div>
+      </div>
+      <div>
+        <b>Methodology note.</b> Reddit aggregate reach was inflated by duplicate per-post subreddit-size counting (raw 101.2M across 129 posts); normalised by taking the most recent non-blank reach value per subreddit (5.9M), per Meltwater's KPI normalisation procedure. Pinterest (1 document) and X/Twitter Grok-reply inflation were checked and found immaterial in this dataset. All other figures are reported as pulled, unadjusted. Sentiment is Meltwater's automated classification; 281 image-only social posts carry no scoreable caption text.<br><br>
+        Generated 26 Aug 2026, 1:59pm SGT.
+      </div>
+    </div>
+  </div>
+</footer>
